@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Data Monetization — The Hidden Cost of "Free"</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- 1920x1080 internal resolution real-time 3D animated canvas -->
+    <canvas id="scene-canvas" width="1920" height="1080"></canvas>
+
+    <!-- Subtle atmospheric overlays: vignette, film grain, scanlines, flash -->
+    <div id="vignette"></div>
+    <div id="scanlines"></div>
+    <div id="grain"></div>
+    <div id="lens-flash"></div>
+
+    <!-- Dynamic 3D-layered Typography & Holographic Overlay Container -->
+    <main id="overlay-layer" aria-live="polite"></main>
+
+    <!-- Minimal PPT-style manual navigation (appears subtly on hover) -->
+    <button id="nav-prev" class="nav-arrow left" aria-label="Previous slide" title="Previous (←)">‹</button>
+    <button id="nav-next" class="nav-arrow right" aria-label="Next slide" title="Next (→)">›</button>
+    <nav id="slide-dots" aria-label="Slides"></nav>
+    <div id="slide-counter">1 / 10</div>
+  </div>
+
+  <script src="scenes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
