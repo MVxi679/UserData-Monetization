@@ -168,6 +168,9 @@ const SCENES = [
         <p class="lead" style="text-align:center;font-size:clamp(1.2rem,2vw,1.9rem);margin-top:20px;color:#fff;">
           The Hidden Cost of <span class="accent-red">"Free"</span>
         </p>
+        <p style="text-align:center;font-size:clamp(0.85rem,1.15vw,1.1rem);line-height:1.6;margin-top:28px;color:#dbeafe;letter-spacing:0.08em;">
+          MUKESH VARDHAN S &nbsp;|&nbsp; 26ITR083 &nbsp;|&nbsp; IT-B
+        </p>
       </div>
     `,
     render(ctx, t, p, exitP) {
