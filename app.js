@@ -11,6 +11,8 @@
   const btnNext = document.getElementById("nav-next");
   const dotsWrap = document.getElementById("slide-dots");
   const counter = document.getElementById("slide-counter");
+  const fullscreenButton = document.querySelector(".fullscreen-button");
+  const backgroundAudio = document.getElementById("background-audio");
 
   const scenes = window.CINEMA_SCENES;
   let currentIdx = 0;
@@ -21,6 +23,13 @@
   let pendingIdx = null;
   let lastFrame = performance.now();
   let elapsedAnim = 0;
+
+  function startBackgroundAudio() {
+    backgroundAudio.play().catch(() => {});
+  }
+  startBackgroundAudio();
+  window.addEventListener("pointerdown", startBackgroundAudio, { once: true });
+  window.addEventListener("keydown", startBackgroundAudio, { once: true });
 
   // Build minimal bottom dots
   const dots = scenes.map((_, i) => {
@@ -40,7 +49,38 @@
     counter.textContent = `${currentIdx + 1} / ${scenes.length}`;
     btnPrev.disabled = currentIdx === 0;
     btnNext.disabled = currentIdx === scenes.length - 1;
+    fullscreenButton.hidden = currentIdx !== 0;
   }
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+  }
+
+  async function toggleFullscreen() {
+    if (getFullscreenElement()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (exit) await exit.call(document);
+      return;
+    }
+    const enter = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.msRequestFullscreen;
+    if (enter) await enter.call(stage);
+  }
+
+  function updateFullscreenButton() {
+    if (!fullscreenButton) return;
+    const isFullscreen = Boolean(getFullscreenElement());
+    fullscreenButton.textContent = "⛶";
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+  }
+
+  fullscreenButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+  document.addEventListener("MSFullscreenChange", updateFullscreenButton);
 
   function triggerFlash() {
     lensFlash.style.opacity = "0.72";
@@ -114,8 +154,7 @@
     } else if (e.key === "End") {
       goToSlide(scenes.length - 1);
     } else if (e.key.toLowerCase() === "f") {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+      toggleFullscreen().catch(() => {});
     }
   });
 

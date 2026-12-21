@@ -8,6 +8,7 @@
 </head>
 <body>
   <div id="stage">
+    <audio id="background-audio" src="assets/background-audio.mpeg" loop preload="auto"></audio>
     <!-- 1920x1080 internal resolution real-time 3D animated canvas -->
     <canvas id="scene-canvas" width="1920" height="1080"></canvas>
 
@@ -23,6 +24,7 @@
     <!-- Minimal PPT-style manual navigation (appears subtly on hover) -->
     <button id="nav-prev" class="nav-arrow left" aria-label="Previous slide" title="Previous (←)">‹</button>
     <button id="nav-next" class="nav-arrow right" aria-label="Next slide" title="Next (→)">›</button>
+    <button class="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button>
     <nav id="slide-dots" aria-label="Slides"></nav>
     <div id="slide-counter">1 / 10</div>
   </div>

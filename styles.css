@@ -136,6 +136,29 @@ html, body {
   transition: opacity 0.45s ease, transform 0.55s ease;
 }
 
+.fullscreen-button {
+  position: fixed;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(0, 200, 255, 0.55);
+  border-radius: 10px;
+  background: rgba(3, 8, 16, 0.78);
+  color: #f3f6fb;
+  font: 600 24px/1 var(--font);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 30;
+  box-shadow: 0 0 22px rgba(0, 200, 255, 0.18);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.fullscreen-button:hover {
+  background: rgba(0, 120, 160, 0.35);
+  border-color: var(--blue);
+}
+
 /* Shared Typography Styles */
 .eyebrow {
   font-family: var(--mono);
