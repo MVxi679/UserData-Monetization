@@ -83,7 +83,19 @@ const PHONE_STREAMS = Array.from({ length: 95 }, () => ({
 }));
 
 // ---------- Shared Atmosphere Helpers ----------
+const musicMotion = { level: 0, pulse: 0, figureTime: 0 };
+
+function beginFigure(ctx, x, y) {
+  const beat = musicMotion.pulse;
+  const scale = 1 + 0.085 * beat;
+  ctx.save();
+  ctx.translate(x, y - 28 * beat);
+  ctx.scale(scale, scale);
+  ctx.translate(-x, -y);
+}
+
 function drawDeepBackground(ctx, tint = "red", intensity = 0.2) {
+  intensity = Math.min(0.95, intensity + 0.07 * musicMotion.level + 0.88 * musicMotion.pulse);
   ctx.fillStyle = "#030407";
   ctx.fillRect(0, 0, W, H);
   const g1 = ctx.createRadialGradient(CX, CY * 0.85, 60, CX, CY, 1180);
@@ -98,6 +110,8 @@ function drawDeepBackground(ctx, tint = "red", intensity = 0.2) {
     g1.addColorStop(0.55, "rgba(6, 26, 28, 0.28)");
   }
   g1.addColorStop(1, "rgba(2, 3, 6, 0)");
+  const halo = tint === "red" ? "255,36,70" : tint === "blue" ? "0,195,255" : "0,230,153";
+  g1.addColorStop(0.38, `rgba(${halo}, ${0.04 + 0.36 * musicMotion.pulse})`);
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, W, H);
 }
@@ -129,6 +143,7 @@ function drawPerspectiveGrid(ctx, t, color = "rgba(0, 200, 255, 0.16)", horizonY
 
 function drawParticles(ctx, t, driftZ = 1.0, opacity = 0.75) {
   ctx.save();
+  opacity *= 1 + 0.3 * musicMotion.level;
   for (const pt of PARTICLES) {
     let z = ((pt.z - t * 65 * pt.speed * driftZ) % 2200 + 2200) % 2200 + 40;
     const p = project({ x: pt.x, y: pt.y, z }, 880, 0);
@@ -139,7 +154,7 @@ function drawParticles(ctx, t, driftZ = 1.0, opacity = 0.75) {
     ctx.globalAlpha = a;
     ctx.fillStyle = pt.hue === "red" ? "#ff2e4c" : (pt.hue === "blue" ? "#00c8ff" : "#e6f2ff");
     ctx.beginPath();
-    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, rad * (1 + 0.45 * musicMotion.pulse), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -305,6 +320,9 @@ const SCENES = [
     render(ctx, t, p, exitP) {
       drawDeepBackground(ctx, "blue", 0.2);
       drawPerspectiveGrid(ctx, t, "rgba(0, 200, 255, 0.14)", H * 0.72, 48);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, W * 0.26, CY);
 
       const px = W * 0.26;
       const py = H * 0.52 + Math.sin(t * 1.1) * 14;
@@ -387,7 +405,8 @@ const SCENES = [
       ctx.fillText("EXTRACTING DATA…", 0, 125);
 
       ctx.restore();
-      drawParticles(ctx, t, 1.3, 0.65);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 1.3, 0.65);
     }
   },
   {
@@ -422,6 +441,9 @@ const SCENES = [
     render(ctx, t, p, exitP) {
       drawDeepBackground(ctx, "blue", 0.18);
       drawPerspectiveGrid(ctx, t, "rgba(0, 200, 255, 0.12)", H * 0.68, 70);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, CX, CY);
 
       const coreX = CX;
       const coreY = H * 0.44;
@@ -527,7 +549,8 @@ const SCENES = [
       ctx.fillText("AI CORE", 0, 5);
       ctx.restore();
 
-      drawParticles(ctx, t, 1.4, 0.7);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 1.4, 0.7);
     }
   },
   {
@@ -562,6 +585,9 @@ const SCENES = [
     render(ctx, t) {
       drawDeepBackground(ctx, "red", 0.16);
       drawPerspectiveGrid(ctx, t, "rgba(255, 46, 76, 0.12)", H * 0.75, 55);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, W * 0.23, CY);
 
       const mx = W * 0.23, my = H * 0.5;
       ctx.save();
@@ -605,7 +631,8 @@ const SCENES = [
       }
       ctx.restore();
       ctx.globalAlpha = 1;
-      drawParticles(ctx, t, 1.6, 0.6);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 1.6, 0.6);
     }
   },
   {
@@ -627,6 +654,9 @@ const SCENES = [
     render(ctx, t) {
       drawDeepBackground(ctx, "red", 0.2);
       drawPerspectiveGrid(ctx, t, "rgba(0, 200, 255, 0.1)", H * 0.72, 42);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, CX, CY);
 
       const eco = [
         { x: W * 0.17, y: H * 0.52, r: 92, color: "#94a3b8", label: "YOU", sub: "Source of Value · Nothing" },
@@ -687,7 +717,8 @@ const SCENES = [
         ctx.fillText(n.sub, 0, 22);
         ctx.restore();
       });
-      drawParticles(ctx, t, 1.1, 0.65);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 1.1, 0.65);
     }
   },
   {
@@ -709,6 +740,9 @@ const SCENES = [
     `,
     render(ctx, t) {
       drawDeepBackground(ctx, "red", 0.28);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, W * 0.62, H * 0.48);
       const vx = W * 0.62, vy = H * 0.48;
       ctx.save();
       for (let i = 0; i < 12; i++) {
@@ -742,7 +776,8 @@ const SCENES = [
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
-      drawParticles(ctx, t, 2.0, 0.72);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 2.0, 0.72);
     }
   },
   {
@@ -778,6 +813,9 @@ const SCENES = [
     render(ctx, t) {
       drawDeepBackground(ctx, "blue", 0.16);
       drawPerspectiveGrid(ctx, t, "rgba(0, 200, 255, 0.14)", H * 0.7, 36);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, CX, H * 0.43);
       const sx = CX, sy = H * 0.43;
       const tilt = 0.22 + Math.sin(t * 0.85) * 0.04;
       ctx.save();
@@ -829,7 +867,8 @@ const SCENES = [
       ctx.font = "700 18px monospace";
       ctx.fillText("ETHICS", 290, 56);
       ctx.restore();
-      drawParticles(ctx, t, 1.0, 0.6);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 1.0, 0.6);
     }
   },
   {
@@ -867,6 +906,9 @@ const SCENES = [
     render(ctx, t) {
       drawDeepBackground(ctx, "emerald", 0.22);
       drawPerspectiveGrid(ctx, t, "rgba(0, 230, 153, 0.14)", H * 0.78, 30);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, W * 0.27, H * 0.54);
       const tx = W * 0.27, ty = H * 0.54;
       ctx.save();
       ctx.translate(tx, ty);
@@ -907,7 +949,8 @@ const SCENES = [
         ctx.fillText(pl.label, pl.x, 212);
       });
       ctx.restore();
-      drawParticles(ctx, t, 0.7, 0.65);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 0.7, 0.65);
     }
   },
   {
@@ -947,6 +990,9 @@ const SCENES = [
     render(ctx, t, p) {
       drawDeepBackground(ctx, "emerald", 0.25);
       drawPerspectiveGrid(ctx, t, "rgba(0, 230, 153, 0.16)", H * 0.72, 24);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, W * 0.76, H * 0.72);
       const bx = W * 0.76, by = H * 0.72;
       drawGlowCircle(ctx, bx, by - 130, 340, "rgba(0, 230, 153, 0.26)");
       drawGlowCircle(ctx, bx, by - 160, 220, "rgba(255, 210, 110, 0.14)");
@@ -994,7 +1040,8 @@ const SCENES = [
       }
       ctx.restore();
       ctx.globalAlpha = 1;
-      drawParticles(ctx, t, -0.4, 0.5);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, -0.4, 0.5);
     }
   },
   {
@@ -1013,6 +1060,9 @@ const SCENES = [
     `,
     render(ctx, t) {
       drawDeepBackground(ctx, "blue", 0.24);
+      const ambientTime = t;
+      t = musicMotion.figureTime;
+      beginFigure(ctx, CX, CY);
       ctx.save();
       ctx.translate(CX, CY);
       for (let i = 0; i < 9; i++) {
@@ -1026,7 +1076,8 @@ const SCENES = [
       ctx.restore();
       drawGlowCircle(ctx, CX, CY, 440, "rgba(0, 200, 255, 0.16)");
       drawGlowCircle(ctx, CX, CY, 260, "rgba(255, 46, 76, 0.18)");
-      drawParticles(ctx, t, 0.45, 0.8);
+      ctx.restore();
+      drawParticles(ctx, ambientTime, 0.45, 0.8);
     }
   }
 ];

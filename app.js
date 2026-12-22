@@ -31,6 +31,65 @@
   window.addEventListener("pointerdown", startBackgroundAudio, { once: true });
   window.addEventListener("keydown", startBackgroundAudio, { once: true });
 
+  // Analyse a separate copy so playback never depends on an audio context.
+  const framesPerSecond = 50;
+  let soundtrack;
+  async function analyseSoundtrack() {
+    const decoder = new OfflineAudioContext(1, 1, 16000);
+    const response = await fetch(backgroundAudio.src);
+    const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
+    const samples = buffer.getChannelData(0);
+    const block = buffer.sampleRate / framesPerSecond;
+    const levels = new Float32Array(Math.ceil(samples.length / block));
+    const pulses = new Float32Array(levels.length);
+    const filter = 1 - Math.exp(-2 * Math.PI * 150 / buffer.sampleRate);
+    let low = 0, baseline = 0, peak = 0, strongest = 0;
+    for (let i = 0; i < levels.length; i++) {
+      let energy = 0, bass = 0;
+      const end = Math.min(samples.length, (i + 1) * block);
+      for (let j = i * block; j < end; j++) {
+        const sample = samples[j];
+        low += filter * (sample - low);
+        energy += sample * sample;
+        bass += low * low;
+      }
+      levels[i] = Math.sqrt(energy / block);
+      peak = Math.max(peak, levels[i]);
+      const kick = Math.sqrt(bass / block);
+      pulses[i] = Math.max(0, kick - baseline * 1.15);
+      strongest = Math.max(strongest, pulses[i]);
+      baseline += 0.09 * (kick - baseline);
+    }
+    // Pick bass attacks, leaving space for the glow to fall between hits.
+    let lastHit = -16, envelope = 0;
+    for (let i = 0; i < levels.length; i++) {
+      levels[i] = 0.88 * (levels[i - 1] || 0) + 0.12 * levels[i] / (peak || 1);
+      const strength = pulses[i] / (strongest || 1);
+      const localPeak = pulses[i] >= (pulses[i + 1] || 0) && pulses[i] >= (pulses[i + 2] || 0);
+      if (i - lastHit >= 16 && strength > 0.12 && localPeak) {
+        envelope = Math.min(1, Math.sqrt(strength * 2.4));
+        lastHit = i;
+      }
+      pulses[i] = envelope;
+      envelope *= 0.82;
+    }
+    soundtrack = { levels, pulses };
+  }
+  analyseSoundtrack().catch(error => console.warn("Audio analysis unavailable", error));
+
+  function updateMusicMotion(dt) {
+    const position = backgroundAudio.currentTime * framesPerSecond;
+    const index = Math.floor(position);
+    const active = soundtrack && !backgroundAudio.paused && backgroundAudio.readyState >= 3;
+    const level = active ? soundtrack.levels[index] || 0 : 0;
+    const pulse = active ? soundtrack.pulses[index] || 0 : 0;
+    musicMotion.level += (level - musicMotion.level) * (1 - Math.exp(-dt * 12));
+    musicMotion.pulse += (pulse - musicMotion.pulse) * (1 - Math.exp(-dt * 40));
+    // Integrate speed so a falling beat never reverses the figure's motion.
+    const speed = active ? 0.48 + 0.45 * musicMotion.level + 7 * musicMotion.pulse : 1;
+    musicMotion.figureTime += dt * speed;
+  }
+
   // Build minimal bottom dots
   const dots = scenes.map((_, i) => {
     const dot = document.createElement("button");
@@ -173,7 +232,8 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
-    elapsedAnim += dt;
+    updateMusicMotion(dt);
+    elapsedAnim += dt * (1 + 0.18 * musicMotion.level + 1.25 * musicMotion.pulse);
 
     let exitP = 0;
     if (transitioning) {
